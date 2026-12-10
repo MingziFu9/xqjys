@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第10章自测</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+.q{background:#fff;border:1px solid #dcedc8;border-radius:8px;padding:10px 14px;margin:10px 0}
+.q label{display:block;padding:3px 6px;border-radius:4px;cursor:pointer}
+.q label:hover{background:#f1f8e9}
+.q.right{border-color:#66bb6a}.q.wrong{border-color:#ef5350}
+.q label.ans{background:#e8f5e9;font-weight:bold}
+.filter button{font-size:13px}
+</style>
+</head>
+<body>
+<h1>第10章自测（题目来自课程题库）</h1>
+<p class="sub">共 24 题：单选、多选、判断与学习网形考题型一致。作答后点“交卷”查看成绩和正确答案；错题可以一键重做。</p>
+<div class="row filter"><button class="on" data-f="all">全部</button><button data-f="单选">单选</button><button data-f="多选">多选</button><button data-f="判断">判断</button><span style="flex:1"></span><button class="primary" id="sub">交卷</button><button id="redo">只做错题</button><button id="reset">重新开始</button></div>
+<div id="res"></div>
+<div id="list"></div>
+<script src="data.js"></script>
+<script>
+let filter='all',done=false,only=null;const ans={};
+function render(){let h='';QUIZ.forEach((q,i)=>{if(filter!=='all'&&q.t!==filter)return;if(only&&!only.includes(i))return;
+ const multi=q.t==='多选';const sel=ans[i]||[];let cls='';
+ if(done){const ok=JSON.stringify(sel.slice().sort())===JSON.stringify(q.a);cls=ok?'right':'wrong'}
+ h+=`<div class="q ${cls}"><b>${i+1}.【${q.t}】</b>${q.q}`;
+ q.o.forEach((o,j)=>{h+=`<label class="${done&&q.a.includes(j)?'ans':''}"><input type="${multi?'checkbox':'radio'}" name="q${i}" data-i="${i}" data-j="${j}" ${sel.includes(j)?'checked':''} ${done?'disabled':''}> ${String.fromCharCode(65+j)}. ${o}</label>`});
+ if(done)h+=`<div class="${cls==='right'?'ok':'bad'}">${cls==='right'?'正确':'正确答案：'+q.a.map(j=>String.fromCharCode(65+j)).join('')}</div>`+(q.x?`<div class="muted">${q.x}</div>`:'');
+ h+='</div>'});
+ document.getElementById('list').innerHTML=h;
+ document.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.i,j=+inp.dataset.j;
+  if(inp.type==='radio')ans[i]=[j];else{const s=new Set(ans[i]||[]);inp.checked?s.add(j):s.delete(j);ans[i]=[...s]}});}
+document.querySelectorAll('.filter button[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('.filter button[data-f]').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.getElementById('sub').onclick=()=>{done=true;const ids=QUIZ.map((q,i)=>i).filter(i=>!only||only.includes(i));
+ const right=ids.filter(i=>JSON.stringify((ans[i]||[]).slice().sort())===JSON.stringify(QUIZ[i].a));
+ const pct=Math.round(right.length/ids.length*100);
+ document.getElementById('res').innerHTML=`<div class="card"><b>答对 ${right.length} / ${ids.length} 题（${pct}%）</b>　${pct>=90?'掌握得很好，可以去做形考任务三了。':pct>=60?'基本掌握。重点复习错题对应的思想家。':'建议重读本章正文，再用“名言归属挑战”巩固。'}</div>`;render();window.scrollTo(0,0)};
+document.getElementById('redo').onclick=()=>{only=QUIZ.map((q,i)=>i).filter(i=>JSON.stringify((ans[i]||[]).slice().sort())!==JSON.stringify(QUIZ[i].a));only.forEach(i=>delete ans[i]);done=false;document.getElementById('res').innerHTML=only.length?`<div class="card">还有 ${only.length} 道错题，加油。</div>`:'<div class="card ok">没有错题了！</div>';render()};
+document.getElementById('reset').onclick=()=>{for(const k in ans)delete ans[k];only=null;done=false;document.getElementById('res').innerHTML='';render()};
+render();
+</script>
+</body>
+</html>

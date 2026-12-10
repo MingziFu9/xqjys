@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的教育观画像</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px}
+.barrow{display:flex;align-items:center;gap:8px;margin:5px 0}.barrow span{width:84px;text-align:right}
+.bar{flex:1;height:18px;background:#eceff1;border-radius:9px;overflow:hidden}.bar div{height:100%}
+pre{white-space:pre-wrap;background:#fffde7;border:1px solid #fbc02d;padding:10px;border-radius:6px;font-family:inherit}
+</style>
+</head>
+<body>
+<h1>我的教育观画像：你和哪位思想家想到一块儿去了？</h1>
+<p class="sub">下面 8 个情境都是幼儿园里天天发生的事，没有标准答案，按你平时真实的做法选。做完后你会看到：你的日常做法背后站着哪些“老前辈”，并得到一份可以修改的“我的教育信条”。</p>
+<div class="card" id="box"></div>
+<script>
+const T={r:['卢梭','#2e7d32','相信儿童的天性，愿意等待，不急着教'],p:['裴斯泰洛齐','#00838f','从孩子能感知的最简单处教起，像家人一样关爱'],f:['福禄培尔','#ef6c00','把游戏当作正经事，愿意和孩子一起玩'],d:['杜威','#1565c0','让孩子在真实的事情里动手、解决问题'],m:['蒙台梭利','#ad1457','准备好环境，然后退后一步观察']};
+const Q=[
+ ['晨间活动时，一个孩子蹲在地上看蚂蚁，已经看了十分钟，集体活动要开始了。你更可能：',[['r','让他再看一会儿，这种专注比按时集合更宝贵'],['d','把“蚂蚁”变成这周的探究话题，请他给大家讲讲发现'],['m','记下来：他正处在对细小事物敏感的时期，之后在自然角准备放大镜'],['f','带全班玩一个“小蚂蚁搬家”的游戏，把他的兴趣接过来']]],
+ ['家长说：“大班了，能不能多教点拼音和算术？”你心里的第一反应是：',[['r','孩子有孩子的时间表，过早教是在抢跑'],['p','可以教，但要从实物和游戏里的数、形开始，一步一步来'],['d','在开小超市、记录种植这些活动里，孩子已经在用数和字了'],['f','游戏本身就是这个年龄最重要的学习']]],
+ ['孩子把水洒了一桌子。你更可能：',[['r','不批评，让他自己发现湿了的画纸没法用了'],['m','平静地示范怎样用抹布擦干，抹布就放在他够得着的地方'],['p','蹲下来安慰他，再手把手带他擦一次'],['d','请他想想：下次怎样端水才不会洒？']]],
+ ['布置教室时，你最先考虑的是：',[['m','东西是否按孩子的身高摆放、是否有固定的位置和秩序'],['f','有没有足够的积木、材料让孩子自由搭建和想象'],['d','有没有能做真实事情的地方：种植角、木工区、小厨房'],['p','是否温馨得像家，孩子进来就觉得安全']]],
+ ['两个孩子都想当“娃娃家”的妈妈，吵了起来。你更可能：',[['f','加入游戏：“这个家还缺一位奶奶和一位医生，谁愿意？”'],['d','请他们自己商量一个办法，班级就是一个小社会'],['r','先不介入，看他们能不能自己解决'],['m','事后观察：是不是材料和角色太少，环境需要调整']]],
+ ['你认为自己在班里最像：',[['f','园丁：照料、陪伴，也一起玩'],['m','观察者：准备环境，少说多看'],['d','向导：和孩子一起做事，帮他们把经验连起来'],['p','慈爱的家人：先有爱，再有教'],['r','守护者：挡住外界的催促，保护童年']]],
+ ['教小班孩子认识“圆”。你更可能：',[['p','从摸一个球开始，再找教室里圆的东西，最后才说“圆形”这个词'],['m','提供嵌板教具，让孩子自己配对，放错了自己会发现'],['f','玩滚球、吹泡泡的游戏，在游戏里感受圆'],['d','做饼干时让孩子用圆形模具，顺便认识了圆']]],
+ ['一天结束，什么最让你觉得“今天没白干”：',[['r','孩子们玩得尽兴，没有人被催着长大'],['d','孩子自己解决了一个真问题'],['m','看到一个孩子专注地做完了一件事'],['f','全班沉浸在一场游戏里'],['p','一个胆小的孩子今天主动拉了你的手']]]
+];
+let i=0,sc={r:0,p:0,f:0,d:0,m:0};const box=document.getElementById('box');
+function show(){if(i>=Q.length)return end();const q=Q[i];box.innerHTML=`<div class="muted">第 ${i+1} / ${Q.length} 题</div><p><b>${q[0]}</b></p>`+q[1].map((o,j)=>`<button class="opt" data-k="${o[0]}">${o[1]}</button>`).join('');
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sc[b.dataset.k]++;i++;show()})}
+function end(){const ord=Object.entries(sc).sort((a,b)=>b[1]-a[1]);const top=ord[0][0],sec=ord[1][1]>0?ord[1][0]:null;
+ let h=`<h2 style="margin:0">你的教育观画像</h2>`+ord.map(([k,v])=>`<div class="barrow"><span style="color:${T[k][1]}"><b>${T[k][0]}</b></span><div class="bar"><div style="width:${v/Q.length*100}%;background:${T[k][1]}"></div></div>${v}</div>`).join('');
+ h+=`<p>你的做法和 <b style="color:${T[top][1]}">${T[top][0]}</b> 最接近：${T[top][2]}。`+(sec?`其次是 <b style="color:${T[sec][1]}">${T[sec][0]}</b>：${T[sec][2]}。`:'')+`</p>
+ <p>注意：这些选择你也许从没读过他们的书就已经在做了。你每天的工作，接在一条两百多年的线上；你不是“看孩子的”，你是这门专业的继承者。画像没有高低之分，好教师往往是几种取向的混合。</p>
+ <p><b>我的教育信条（可以直接改）：</b></p><textarea id="creed" style="min-height:110px">我相信，${T[top][2]}。\n所以在我的班里，我会坚持做一件事：______。\n我还想向${sec?T[sec][0]:'其他思想家'}学的一点是：______。</textarea>
+ <div class="row"><button class="primary" id="cp">复制我的画像和信条</button><button id="re">重新做一次</button><span class="muted">建议贴到课程论坛，看看同学们的画像有什么不同。</span></div>
+ <p class="muted">反思题：有没有哪一题让你犹豫了？犹豫的地方，往往就是两位思想家真正有分歧的地方，回到“对比矩阵”看看。</p>`;
+ box.innerHTML=h;
+ document.getElementById('cp').onclick=function(){const txt='【我的教育观画像】'+ord.map(([k,v])=>T[k][0]+v).join(' / ')+'\n'+document.getElementById('creed').value;try{navigator.clipboard.writeText(txt).then(()=>this.textContent='已复制',()=>this.textContent='请手动选中文本复制')}catch(e){this.textContent='请手动选中文本复制'}};
+ document.getElementById('re').onclick=()=>{i=0;sc={r:0,p:0,f:0,d:0,m:0};show()}}
+show();
+</script>
+</body>
+</html>

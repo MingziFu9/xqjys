@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习图谱浏览器</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+#wrap{display:flex;gap:10px}
+#cv{flex:1;background:#fff;border:1px solid #dcedc8;border-radius:8px;cursor:grab;min-width:0}
+#side{width:230px;font-size:13px;max-height:620px;overflow:auto}
+#side label{display:block;cursor:pointer}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle}
+input[type=search],select{font:inherit;width:100%;padding:3px;margin:4px 0}
+</style>
+</head>
+<body>
+<h1>学习图谱浏览器（280 个概念）</h1>
+<p class="sub">节点大小代表“概念影响分”，箭头从概念指向它的先修概念。点击节点查看先修与后续；拖动空白处平移，滚轮缩放；可按章节或类别筛选。</p>
+<div id="wrap">
+<canvas id="cv" width="900" height="620"></canvas>
+<div id="side">
+<input type="search" id="q" placeholder="搜索概念，如：恩物">
+<select id="chap"><option value="0">全部章节</option></select>
+<div id="legend"></div>
+<div class="card" id="info">点击一个节点。</div>
+</div>
+</div>
+<script src="graph-data.js"></script>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const groups=GRAPH.groups,nodes=GRAPH.nodes.map(n=>({...n})),byId={};nodes.forEach(n=>byId[n.id]=n);
+const edges=GRAPH.edges.map(e=>({s:byId[e.from],t:byId[e.to]}));
+const off=new Set();let chapF=0,sel=null,query='';
+let scale=.55,ox=450,oy=310;
+// initial layout: chapters around a circle
+nodes.forEach(n=>{const a=(n.ch-1)/11*2*Math.PI+Math.random()*.4;const r=300+Math.random()*120;n.x=Math.cos(a)*r;n.y=Math.sin(a)*r;n.vx=0;n.vy=0;n.r=4+Math.log(n.cis+1)*2.2});
+function visible(n){return !off.has(n.group)&&(!chapF||n.ch===chapF)}
+function tick(){const V=nodes.filter(visible);
+ for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){const a=V[i],b=V[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01;if(d2>90000)continue;const f=900/d2;dx*=f;dy*=f;a.vx+=dx;a.vy+=dy;b.vx-=dx;b.vy-=dy}
+ edges.forEach(e=>{if(!visible(e.s)||!visible(e.t))return;const dx=e.t.x-e.s.x,dy=e.t.y-e.s.y,d=Math.hypot(dx,dy)||1;const f=(d-45)*.012;e.s.vx+=dx/d*f*d/10;e.s.vy+=dy/d*f*d/10;e.t.vx-=dx/d*f*d/10;e.t.vy-=dy/d*f*d/10});
+ V.forEach(n=>{n.vx-=n.x*.002;n.vy-=n.y*.002;n.vx*=.55;n.vy*=.55;n.x+=Math.max(-8,Math.min(8,n.vx));n.y+=Math.max(-8,Math.min(8,n.vy))})}
+const nb=n=>({pre:edges.filter(e=>e.s===n).map(e=>e.t),post:edges.filter(e=>e.t===n).map(e=>e.s)});
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(scale,0,0,scale,ox,oy);
+ const hl=sel?nb(sel):null;const hs=new Set(hl?[sel,...hl.pre,...hl.post]:[]);
+ edges.forEach(e=>{if(!visible(e.s)||!visible(e.t))return;const on=sel&&(e.s===sel||e.t===sel);ctx.strokeStyle=on?'#ff8f00':'rgba(120,144,156,.25)';ctx.lineWidth=on?2.5:1;
+  ctx.beginPath();ctx.moveTo(e.s.x,e.s.y);ctx.lineTo(e.t.x,e.t.y);ctx.stroke();
+  if(on){const a=Math.atan2(e.t.y-e.s.y,e.t.x-e.s.x),px=e.t.x-Math.cos(a)*e.t.r,py=e.t.y-Math.sin(a)*e.t.r;ctx.fillStyle='#ff8f00';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-9*Math.cos(a-.4),py-9*Math.sin(a-.4));ctx.lineTo(px-9*Math.cos(a+.4),py-9*Math.sin(a+.4));ctx.fill()}});
+ nodes.forEach(n=>{if(!visible(n))return;const dim=(sel&&!hs.has(n))||(query&&!n.label.includes(query));ctx.globalAlpha=dim?.15:1;
+  ctx.fillStyle=groups[n.group].color;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,7);ctx.fill();if(n===sel){ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.stroke()}
+  if(!dim&&(scale>.8||n.cis>20||hs.has(n)||query)){ctx.fillStyle='#263238';ctx.font=`${12/Math.max(scale,.6)}px sans-serif`;ctx.fillText(n.label,n.x+n.r+2,n.y+4)}});
+ ctx.globalAlpha=1}
+let steps=0;function loop(){if(steps<400){tick();steps++}draw();requestAnimationFrame(loop)}
+function pick(mx,my){const x=(mx-ox)/scale,y=(my-oy)/scale;let best=null,bd=1e9;nodes.forEach(n=>{if(!visible(n))return;const d=Math.hypot(n.x-x,n.y-y);if(d<n.r+6&&d<bd){bd=d;best=n}});return best}
+let drag=null;
+cv.onmousedown=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,my=(e.clientY-r.top)*cv.height/r.height;const n=pick(mx,my);
+ if(n){select(n)}else drag={x:mx,y:my,ox,oy}};
+cv.onmousemove=e=>{if(!drag)return;const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,my=(e.clientY-r.top)*cv.height/r.height;ox=drag.ox+mx-drag.x;oy=drag.oy+my-drag.y};
+window.onmouseup=()=>drag=null;
+cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,my=(e.clientY-r.top)*cv.height/r.height;const f=e.deltaY<0?1.15:1/1.15;ox=mx-(mx-ox)*f;oy=my-(my-oy)*f;scale*=f};
+function select(n){sel=n;const h=nb(n);document.getElementById('info').innerHTML=`<b>${n.label}</b><br><span class="sw" style="background:${groups[n.group].color}"></span>${groups[n.group].classifierName} · 第${n.ch}章<br>概念影响分：${n.cis}<br><b>先修（${h.pre.length}）：</b>${h.pre.map(x=>x.label).join('、')||'无'}<br><b>后续（${h.post.length}）：</b>${h.post.map(x=>x.label).join('、')||'无'}`}
+const lg=document.getElementById('legend');lg.innerHTML=Object.entries(groups).map(([k,g])=>`<label><input type="checkbox" checked data-k="${k}"><span class="sw" style="background:${g.color}"></span>${g.classifierName}</label>`).join('');
+lg.querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?off.delete(c.dataset.k):off.add(c.dataset.k);steps=200});
+const cs=document.getElementById('chap');for(let i=1;i<=11;i++)cs.insertAdjacentHTML('beforeend',`<option value="${i}">第${i}章</option>`);
+cs.onchange=()=>{chapF=+cs.value;steps=150};
+document.getElementById('q').oninput=e=>{query=e.target.value.trim();const m=nodes.find(n=>query&&n.label.includes(query));if(m)select(m)};
+const p=new URLSearchParams(location.search);if(p.get('chapter')){chapF=+p.get('chapter');cs.value=chapF}
+loop();
+</script>
+</body>
+</html>
