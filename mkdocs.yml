@@ -1,0 +1,158 @@
+site_name: '学前教育史：互动智能教材'
+site_description: '学前教育本科专业基础课《学前教育史》的多模态互动教材'
+site_author: 'xdd'
+use_directory_urls: false
+
+copyright: 'Copyright &copy; 2026. 依 <a href="license.html">CC BY-NC-SA 4.0</a> 许可用于非商业用途。'
+
+nav:
+  - 首页: index.md
+  - 关于本书: about.md
+  - 互动设计方案: design.md
+  - 课程描述: course-description.md
+  - 章节:
+      - 章节总览: chapters/index.md
+      - 第1章 古代学前教育（中国）: chapters/01-ancient-china-practice/index.md
+      - 第2章 古代学前教育思想（中国）: chapters/02-ancient-china-thought/index.md
+      - 第3章 近代学前教育的产生: chapters/03-modern-china-origins/index.md
+      - 第4章 现代学前教育的演进: chapters/04-republic-china-evolution/index.md
+      - 第5章 现代教育家的学前教育思想: chapters/05-modern-chinese-educators/index.md
+      - 第6章 当代学前教育的发展（中国）: chapters/06-contemporary-china/index.md
+      - 第7章 古代学前教育（外国）: chapters/07-ancient-world-practice/index.md
+      - 第8章 古代学前教育思想（外国）: chapters/08-ancient-world-thought/index.md
+      - 第9章 近现代学前教育实践（外国）: chapters/09-modern-world-practice/index.md
+      - 第10章 近现代学前教育思想（外国）: chapters/10-modern-world-thought/index.md
+      - 第11章 当代学前教育实践与理论（外国）: chapters/11-contemporary-world/index.md
+  - 学习图谱:
+      - 简介: learning-graph/index.md
+      - 图谱浏览器: sims/graph-viewer/index.md
+      - 课程描述评估: learning-graph/course-description-assessment.md
+      - 概念清单: learning-graph/concept-list.md
+      - 概念分类: learning-graph/concept-taxonomy.md
+      - 图谱质量报告: learning-graph/quality-metrics.md
+      - 分类分布报告: learning-graph/taxonomy-distribution.md
+  - 互动微模拟:
+      - 微模拟总览: sims/index.md
+      - 思想家时间轴: sims/thinker-timeline/index.md
+      - 思想影响网络: sims/influence-network/index.md
+      - 名言归属挑战: sims/quote-classifier/index.md
+      - 思想家对比矩阵: sims/thinker-compare/index.md
+      - 圆桌辩论：游戏还是工作: sims/play-work-debate/index.md
+      - 我的教育观画像: sims/edu-portrait/index.md
+      - 史实还是评价: sims/fact-or-view/index.md
+      - 家长沟通话术生成器: sims/parent-talk/index.md
+      - 第10章自测: sims/ch10-quiz/index.md
+      - 四条原则归类: sims/ch01-principles/index.md
+      - 中国古代儿童教育大事时间轴: sims/ch01-timeline/index.md
+      - 这是哪一种教育形式: sims/ch01-forms/index.md
+      - 史实还是评价：古代篇: sims/ch01-factview/index.md
+      - 圆桌辩论：幼儿园要不要教“三百千”: sims/ch01-debate/index.md
+      - 第1章自测: sims/ch01-quiz/index.md
+      - 四位思想家与西方对照时间轴: sims/ch02-timeline/index.md
+      - 四位古代思想家对比矩阵: sims/ch02-compare/index.md
+      - 这句话是谁说的：古代篇: sims/ch02-quotes/index.md
+      - 史实还是评价：古代思想篇: sims/ch02-factview/index.md
+      - 圆桌辩论：先立规矩，还是先顺性情: sims/ch02-debate/index.md
+      - 第2章自测: sims/ch02-quiz/index.md
+      - 近代学前教育的产生时间轴: sims/ch03-timeline/index.md
+      - 三个学制辨一辨: sims/ch03-xuezhi/index.md
+      - 清末民初四类幼儿教育机构对比: sims/ch03-compare/index.md
+      - 史实还是评价：近代篇: sims/ch03-factview/index.md
+      - 圆桌辩论：近代学前教育的产生，外因还是内因: sims/ch03-debate/index.md
+      - 第3章自测: sims/ch03-quiz/index.md
+      - 四个学制对比矩阵: sims/ch04-xuezhi/index.md
+      - 中国化、科学化、平民化: sims/ch04-sanhua/index.md
+      - 现代学前教育演进时间轴（1915—1949）: sims/ch04-timeline/index.md
+      - 史实还是评价：现代篇: sims/ch04-factview/index.md
+      - 圆桌辩论：“三大病”今天好了吗: sims/ch04-debate/index.md
+      - 第4章自测: sims/ch04-quiz/index.md
+      - 四位现代教育家时间轴: sims/ch05-timeline/index.md
+      - 五指活动归类: sims/ch05-wuzhi/index.md
+      - 四位现代教育家对比矩阵: sims/ch05-compare/index.md
+      - 这句话是谁说的：现代教育家篇: sims/ch05-quotes/index.md
+      - 史实还是评价：现代教育家篇: sims/ch05-factview/index.md
+      - 圆桌辩论：课程来自生活，还是来自教材: sims/ch05-debate/index.md
+      - 第5章自测: sims/ch05-quiz/index.md
+      - 三份课程文件对比矩阵: sims/ch06-compare/index.md
+      - 当代中国学前教育时间轴（1949 年至今）: sims/ch06-timeline/index.md
+      - 这是哪份文件说的: sims/ch06-docs/index.md
+      - 史实还是评价：当代篇: sims/ch06-factview/index.md
+      - 圆桌辩论：大班要不要提前学拼音: sims/ch06-debate/index.md
+      - 第6章自测: sims/ch06-quiz/index.md
+      - 斯巴达还是雅典: sims/ch07-sparta-athens/index.md
+      - 外国古代学前教育时间轴: sims/ch07-timeline/index.md
+      - 外国古代学前教育对比矩阵: sims/ch07-compare/index.md
+      - 史实还是评价：外国古代篇: sims/ch07-factview/index.md
+      - 圆桌辩论：孩子首先属于国家还是家庭: sims/ch07-debate/index.md
+      - 第7章自测: sims/ch07-quiz/index.md
+      - 外国古代教育思想家时间轴: sims/ch08-timeline/index.md
+      - 四位外国古代思想家对比矩阵: sims/ch08-compare/index.md
+      - 这是谁的主张：外国古代篇: sims/ch08-quotes/index.md
+      - 史实还是评价：外国古代思想篇: sims/ch08-factview/index.md
+      - 圆桌辩论：给孩子的故事要不要“净化”: sims/ch08-debate/index.md
+      - 第8章自测: sims/ch08-quiz/index.md
+      - 各国近现代学前教育实践时间轴: sims/ch09-timeline/index.md
+      - 这是哪个国家的事: sims/ch09-nations/index.md
+      - 六国学前教育对比矩阵: sims/ch09-compare/index.md
+      - 史实还是评价：近现代实践篇: sims/ch09-factview/index.md
+      - 圆桌辩论：学前机构先照看还是先教育: sims/ch09-debate/index.md
+      - 第9章自测: sims/ch09-quiz/index.md
+      - 当代外国学前教育时间轴（1945 年至今）: sims/ch11-timeline/index.md
+      - 这是谁的理论: sims/ch11-theorists/index.md
+      - 皮亚杰的四个阶段: sims/ch11-stages/index.md
+      - 课程模式对比矩阵: sims/ch11-compare/index.md
+      - 史实还是评价：当代外国篇: sims/ch11-factview/index.md
+      - 圆桌辩论：等待发展，还是引领发展: sims/ch11-debate/index.md
+      - 第11章自测: sims/ch11-quiz/index.md
+  - 笋宝设计说明: mascot.md
+  - 许可: license.md
+
+theme:
+  name: material
+  language: zh
+  font: false
+  logo: img/mascot/neutral.svg
+  favicon: img/mascot/neutral.svg
+  palette:
+    primary: green
+    accent: orange
+  features:
+    - navigation.expand
+    - navigation.path
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+
+plugins:
+  - offline
+  - search:
+      separator: '[\s​\-，。、；：？！]+'
+
+markdown_extensions:
+  - md_in_html
+  - admonition
+  - attr_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.mark
+
+extra_css:
+  - css/extra.css
+  - css/mascot.css
+
+exclude_docs: |
+  **/TODO.md
+
+extra:
+  generator: false

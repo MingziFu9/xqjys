@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>思想家对比矩阵</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+table{border-collapse:collapse;width:100%;background:#fff;margin-top:10px}
+th,td{border:1px solid #dcedc8;padding:8px;vertical-align:top;text-align:left}
+th{background:#f1f8e9;width:110px}
+td.hide{color:transparent;background:repeating-linear-gradient(45deg,#f5f5f5,#f5f5f5 6px,#eeeeee 6px,#eeeeee 12px);cursor:pointer}
+td.hide:hover{outline:2px solid #9ccc65}
+.pick button{min-width:96px}
+select{font:inherit;padding:2px}
+</style>
+</head>
+<body>
+<h1>思想家对比矩阵</h1>
+<p class="sub">选两位思想家并排比较。打开“先猜后看”模式，格子会先盖住：先在心里回答，再点击揭开。最后一列可以记下你更认同哪一方。</p>
+<div class="row pick">A：<span id="pa"></span></div>
+<div class="row pick">B：<span id="pb"></span></div>
+<div class="row"><label><input type="checkbox" id="guess"> 先猜后看模式</label><span class="muted" id="rev"></span></div>
+<div id="tbl"></div>
+<div class="card"><b>我的一句话总结：</b>这两位思想家最根本的不同在于……<textarea id="sum" placeholder="例如：福禄培尔把游戏看作儿童精神的表现，蒙台梭利则更看重儿童在真实任务中的专注工作。"></textarea><span class="muted">内容只保存在你自己的浏览器里。</span></div>
+<script>
+const LS={getItem(k){try{return localStorage.getItem(k)}catch(e){return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch(e){}},removeItem(k){try{localStorage.removeItem(k)}catch(e){}}};
+const P=['卢梭','裴斯泰洛齐','福禄培尔','杜威','蒙台梭利'];
+const D=['时代与身份','代表著作','儿童观','教育目的','教育内容与方法','游戏观','教师角色','对今天的启示'];
+const M={
+'卢梭':['18世纪法国启蒙思想家','《爱弥儿》（1762）','儿童生来性善，童年有独立的价值，“把孩子看作孩子”','培养身心自由发展的“自然人”','自然教育、消极教育、自然后果法；按婴儿期、儿童期、少年期、青春期分段施教','重视身体活动和感官练习，反对过早的书本学习','隐身的引导者：创设条件、控制环境，不直接灌输','尊重儿童的年龄特点，警惕“抢跑”和小学化'],
+'裴斯泰洛齐':['18—19世纪瑞士教育家，长期从事贫儿教育','《林哈德与葛笃德》《葛笃德怎样教育她的子女》','儿童天赋各种能力的“种子”，需要教育使之和谐发展','头、心、手（智、德、体）的和谐发展','教育心理学化；要素教育（数、形、语）；直观教学；教育与劳动结合','把游戏和劳动、直观活动结合起来','像慈爱的母亲一样了解儿童的心理','重视家庭和母亲的作用，教学从儿童能感知的事物开始'],
+'福禄培尔':['19世纪德国教育家，“幼儿教育之父”','《人的教育》（1826）、《母亲与儿歌》','儿童身上有神性，是自我活动、不断展开的整体','使儿童的内在本质得到自由、全面的发展','统一原则、自我活动；以游戏为中心，配合恩物、作业、歌谣和园艺','游戏是儿童内在本质的自发表现，是儿童期最高的发展阶段','“园丁”：像照料植物一样照料儿童，参与和引导游戏','确立“以游戏为基本活动”的传统，幼儿园这一机构本身'],
+'杜威':['19—20世纪美国实用主义哲学家、教育家','《我的教育信条》（1897）、《民主主义与教育》（1916）','儿童是有本能和兴趣的主动生长者，是教育的中心','教育即生长，教育本身没有外在的目的','教育即生活、学校即社会、从做中学；以主动作业和问题情境组织课程','游戏和工作都是主动活动，区别在于是否有外在目的；两者都应进入课程','向导和合作者，为儿童组织有教育意义的经验','项目活动、生活化课程和家园社区合作的思想源头'],
+'蒙台梭利':['19—20世纪意大利医生、教育家','《蒙台梭利方法》（1909）、《童年的秘密》《有吸收力的心灵》','儿童有“吸收性心智”，在敏感期内会自发地学习','帮助儿童生命的自然发展（生物的）并适应社会（社会的）','有准备的环境、感官教育、蒙台梭利教具、混龄、自由与纪律相结合','更看重目的明确的“工作”，对想象性游戏和童话持保留态度','观察者、环境的准备者和“导师”，少干预','重视环境创设、儿童独立与专注，混龄与个别化学习']
+};
+let A='福禄培尔',B='蒙台梭利',revealed=new Set();
+const store=JSON.parse(LS.getItem('cmp')||'{}');
+function picker(id,cur,set){document.getElementById(id).innerHTML=P.map(p=>`<button class="${p===cur?'on':''}" data-p="${p}">${p}</button>`).join('');
+ document.getElementById(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.p);revealed.clear();render()})}
+function render(){picker('pa',A,v=>A=v);picker('pb',B,v=>B=v);const g=document.getElementById('guess').checked;
+ let h=`<table><tr><th>维度</th><th>${A}</th><th>${B}</th><th style="width:130px">我更认同</th></tr>`;
+ D.forEach((d,i)=>{const k=A+'|'+B+'|'+i;h+=`<tr><th>${d}</th>`;[A,B].forEach((p,j)=>{const id=i+'-'+j;const hid=g&&!revealed.has(id);h+=`<td class="${hid?'hide':''}" data-id="${id}">${hid?'点击揭开':M[p][i]}</td>`});
+  h+=`<td><select data-k="${k}"><option value="">—</option><option ${store[k]==='A'?'selected':''} value="A">${A}</option><option ${store[k]==='B'?'selected':''} value="B">${B}</option><option ${store[k]==='both'?'selected':''} value="both">各有道理</option></select></td></tr>`});
+ h+='</table>';document.getElementById('tbl').innerHTML=h;
+ document.querySelectorAll('td.hide').forEach(td=>td.onclick=()=>{revealed.add(td.dataset.id);render()});
+ document.querySelectorAll('select').forEach(s=>s.onchange=()=>{store[s.dataset.k]=s.value;LS.setItem('cmp',JSON.stringify(store))});
+ document.getElementById('rev').textContent=g?`已揭开 ${revealed.size} / 16 格`:'';
+ if(A===B)document.getElementById('tbl').insertAdjacentHTML('afterbegin','<p class="bad">请选择两位不同的思想家。</p>');
+ const sk='sum|'+A+'|'+B;const ta=document.getElementById('sum');ta.value=LS.getItem(sk)||'';ta.oninput=()=>LS.setItem(sk,ta.value)}
+document.getElementById('guess').onchange=()=>{revealed.clear();render()};
+render();
+</script>
+</body>
+</html>

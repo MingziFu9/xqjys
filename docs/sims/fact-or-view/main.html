@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史实还是评价</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>.st{font-size:17px;background:#fffde7;border-left:5px solid #fbc02d;padding:10px 14px;border-radius:4px}.opts button{min-width:150px}</style>
+</head>
+<body>
+<h1>史实还是评价？——史料辨析训练</h1>
+<p class="sub">读历史著作时，最基本的功夫是分清三类话：<b>史实</b>（有可靠证据、可以查证）、<b>评价</b>（后人的判断，可以赞成也可以反对）、<b>有争议或需要限定</b>（学界有不同看法，或者原话说得太满）。判断下面 12 句话各属哪一类。</p>
+<div class="row"><span id="prog"></span><span style="flex:1"></span><b id="score"></b></div>
+<div class="card" id="q"></div>
+<script>
+const C=['史实','评价','有争议或需要限定'];
+const S=[
+ ['福禄培尔于 1840 年把自己创办的机构命名为“幼儿园”。',0,'时间、人物、事件都可查证，属于史实。'],
+ ['福禄培尔是“幼儿教育之父”。',1,'这是后人对他贡献的评价。它被广泛接受，但仍是评价而不是事实：也有人认为欧文或奥柏林更早。'],
+ ['卢梭把自己的五个孩子都送进了育婴堂。',0,'卢梭本人在《忏悔录》中承认了此事，属于有当事人自述为证的史实。'],
+ ['卢梭是历史上第一个“发现儿童”的人。',1,'“发现儿童”是后人的概括性评价。夸美纽斯、洛克等人此前已有重视儿童特点的论述，所以“第一个”的说法本身也可以商榷。'],
+ ['中世纪的欧洲人没有“童年”的观念。',2,'这是法国史学家阿利埃斯 1960 年提出的著名论点，但波洛克等学者用日记、书信等材料提出了反驳，学界至今有争议。'],
+ ['1907 年，蒙台梭利在罗马圣罗伦佐区开办了“儿童之家”。',0,'可查证的史实。'],
+ ['蒙台梭利教育忽视儿童的想象力和社会性。',1,'这是批评者（如克伯屈 1914 年的著作）的评价。蒙台梭利的支持者并不同意。引用时应写明“谁认为”。'],
+ ['杜威于 1919 年至 1921 年在中国讲学。',0,'可查证的史实。'],
+ ['杜威的教育理论导致了美国学校教育质量下降。',2,'这是 20 世纪 50 年代以后批评进步主义教育的常见说法，但因果关系难以证明，学界看法不一。严谨的写法是：“有批评者认为……”。'],
+ ['福禄培尔创立了世界上第一所学前教育机构。',2,'说得太满，需要限定。欧文 1816 年已在新兰纳克创办幼儿学校。准确的说法是：福禄培尔创立了第一所以“幼儿园”命名的学前教育机构。'],
+ ['游戏是幼儿最好的学习方式。',1,'这是一种教育主张，福禄培尔这样认为，我国《幼儿园工作规程》也采纳了类似立场，但它是价值判断，不是史实。'],
+ ['1851 年，普鲁士政府下令禁止开办幼儿园。',0,'可查证的史实。至于禁令的原因是否合理，则是评价问题。']
+];
+let order=S.map((_,i)=>i).sort(()=>Math.random()-.5),i=0,right=0,miss=[0,0,0];
+function show(){if(i>=order.length)return end();const s=S[order[i]];
+ document.getElementById('prog').textContent=`第 ${i+1} / ${order.length} 句`;document.getElementById('score').textContent=`答对 ${right}`;
+ document.getElementById('q').innerHTML=`<div class="st">${s[0]}</div><div class="opts row" style="margin-top:10px">${C.map((c,j)=>`<button data-j="${j}">${c}</button>`).join('')}</div><div id="fb"></div>`;
+ document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j===s[1];if(ok)right++;else miss[s[1]]++;
+  document.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.j===s[1])x.classList.add('on')});
+  document.getElementById('fb').innerHTML=`<p class="${ok?'ok':'bad'}">${ok?'判断正确。':'这句话属于：'+C[s[1]]+'。'}</p><p>${s[2]}</p><button class="primary" id="nx">${i+1<order.length?'下一句':'查看结果'}</button>`;
+  document.getElementById('score').textContent=`答对 ${right}`;
+  document.getElementById('nx').onclick=()=>{i++;show()}})}
+function end(){const worst=miss.indexOf(Math.max(...miss));
+ document.getElementById('q').innerHTML=`<h2 style="margin:0">答对 ${right} / ${order.length}</h2><p>${right>=10?'你已经具备了辨析史料的基本功。':right>=7?'不错。':'这项能力需要练习，建议再做一遍。'}${Math.max(...miss)>0?`你最容易看漏的是“<b>${C[worst]}</b>”这一类。`:''}</p>
+ <p><b>写作时的三条规矩：</b></p><ol><li>史实要能说出依据（谁记载的、什么时候）。</li><li>评价要写明“谁认为”，不要写成事实。</li><li>“第一”“最”“唯一”“导致”这类词，下笔前先想想需不需要限定。</li></ol>
+ <p class="muted">迁移练习：打开任意一篇介绍“某某教育法”的公众号文章，找出其中一句被写成事实的评价。</p><button class="primary" onclick="location.reload()">再做一遍</button>`;
+ document.getElementById('prog').textContent='';document.getElementById('score').textContent=''}
+show();
+</script>
+</body>
+</html>

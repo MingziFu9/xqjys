@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近现代学前教育思想家时间轴</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+#tl{width:100%;overflow-x:auto;background:#fff;border:1px solid #dcedc8;border-radius:8px}
+svg text{font-family:inherit}
+.ev{cursor:pointer}
+.ev:hover circle,.ev.sel circle{stroke:#000;stroke-width:2}
+.life{cursor:pointer}
+#order li{margin:4px 0}
+</style>
+</head>
+<body>
+<h1>“发现儿童”的两百年：思想家时间轴</h1>
+<p class="sub">彩色横条是思想家的生卒年，圆点是重要事件。点击任意圆点或横条查看详情；打开“中国对照轨”，看同一时期中国在发生什么。</p>
+<div class="row">
+<button id="cnBtn">显示中国对照轨</button>
+<button id="orderBtn" class="primary">开始“排序挑战”</button>
+<span class="muted">数据来源：本书第 10 章正文与第 3–5 章相关史实。</span>
+</div>
+<div id="tl"></div>
+<div class="card" id="detail">点击时间轴上的事件，这里会显示它的详情和它与本章概念的联系。</div>
+<div class="card" id="orderBox" style="display:none"></div>
+<script>
+const people=[
+ {id:'rousseau',name:'卢梭',from:1712,to:1778,color:'#2e7d32'},
+ {id:'pestalozzi',name:'裴斯泰洛齐',from:1746,to:1827,color:'#00838f'},
+ {id:'froebel',name:'福禄培尔',from:1782,to:1852,color:'#ef6c00'},
+ {id:'dewey',name:'杜威',from:1859,to:1952,color:'#1565c0'},
+ {id:'montessori',name:'蒙台梭利',from:1870,to:1952,color:'#ad1457'}
+];
+const events=[
+ {p:'rousseau',y:1762,t:'《爱弥儿》出版',d:'卢梭以虚构的学生爱弥儿为线索，系统提出自然教育理论，主张“把成人看作成人，把孩子看作孩子”。此书被视为近代“发现儿童”的起点。',c:'《爱弥儿》、自然教育、儿童的发现'},
+ {p:'pestalozzi',y:1774,t:'创办新庄孤儿院',d:'裴斯泰洛齐在瑞士新庄收容贫苦儿童，让他们边劳动边学习，开始探索“教育与生产劳动相结合”。',c:'裴斯泰洛齐'},
+ {p:'pestalozzi',y:1801,t:'《葛笃德怎样教育她的子女》',d:'这部书信体著作提出教育应当“心理学化”，从数、形、语这些最简单的“要素”出发，并强调母亲是儿童的第一位教师。',c:'教育心理学化、要素教育、母亲教育'},
+ {p:'pestalozzi',y:1805,t:'创办伊弗东学院',d:'伊弗东学院吸引了欧洲各地的参观者和年轻教师，福禄培尔就曾在这里跟随裴斯泰洛齐工作和学习。',c:'裴斯泰洛齐、福禄培尔'},
+ {p:'froebel',y:1826,t:'《人的教育》出版',d:'福禄培尔的代表作，阐述统一原则、自我活动与游戏的教育意义，认为游戏是儿童内在本质的自发表现。',c:'《人的教育》、统一原则、自我活动、游戏理论'},
+ {p:'froebel',y:1837,t:'在布兰肯堡创办幼儿教育机构',d:'福禄培尔在德国布兰肯堡开办招收3至7岁儿童的教育机构，并配套设计了“恩物”。',c:'恩物、作业、幼儿园的诞生'},
+ {p:'froebel',y:1840,t:'正式命名为“幼儿园”',d:'福禄培尔把这所机构命名为 Kindergarten，意思是“儿童的花园”，世界上第一所以“幼儿园”命名的机构由此诞生，他因此被称为“幼儿教育之父”。',c:'幼儿园的诞生、幼儿园运动'},
+ {p:'froebel',y:1851,t:'普鲁士禁止开办幼儿园',d:'普鲁士政府以“传播无神论和社会主义”为由取缔幼儿园，禁令直到1860年才解除。幼儿园运动反而因此向德国以外传播。',c:'幼儿园运动'},
+ {p:'dewey',y:1896,t:'创办芝加哥大学实验学校',d:'杜威在芝加哥大学创办实验学校（常称“杜威学校”），以木工、烹饪、纺织等“主动作业”组织课程，检验“从做中学”。',c:'实用主义教育、从做中学'},
+ {p:'dewey',y:1897,t:'发表《我的教育信条》',d:'杜威在这篇短文中集中表述了“教育即生活”“学校即社会”等基本观点。',c:'教育即生活、学校即社会'},
+ {p:'dewey',y:1916,t:'《民主主义与教育》出版',d:'杜威最系统的教育著作，提出“教育即生长”“教育即经验的不断改造”，并讨论了游戏与工作在课程中的地位。',c:'教育即生长、儿童中心论'},
+ {p:'dewey',y:1919,t:'来华讲学（1919—1921）',d:'杜威在中国停留两年多，在十余个省市演讲，其学生胡适、陶行知、陈鹤琴等人把实用主义教育思想带入中国的教育改革。',c:'杜威访华（第4章）'},
+ {p:'montessori',y:1907,t:'在罗马创办“儿童之家”',d:'蒙台梭利在罗马圣罗伦佐贫民区为3至6岁儿童开办“儿童之家”，把她研究特殊儿童时形成的教具与方法用于普通儿童。',c:'儿童之家、有准备的环境、感官教育'},
+ {p:'montessori',y:1909,t:'出版《运用于儿童之家的科学教育方法》',d:'此书英译本名为《蒙台梭利方法》（1912），使蒙台梭利教育迅速传遍欧美，也在民国初年传入中国。',c:'蒙台梭利教具、工作'},
+ {p:'montessori',y:1936,t:'《童年的秘密》出版',d:'蒙台梭利在书中系统阐述“敏感期”，认为儿童在特定时期对秩序、语言、动作等有特别强烈的学习倾向。',c:'敏感期'},
+ {p:'montessori',y:1949,t:'《有吸收力的心灵》出版',d:'蒙台梭利提出“吸收性心智”：0至6岁儿童能像海绵一样无意识地从环境中吸收语言和文化。',c:'吸收性心智'}
+];
+const cn=[
+ {y:1903,t:'湖北幼稚园创办',d:'中国第一所公立幼儿教育机构在武昌创办，聘请日本保姆，次年改名为武昌蒙养院（第3章）。'},
+ {y:1904,t:'癸卯学制颁布',d:'《奏定蒙养院章程及家庭教育法章程》把蒙养院纳入学制，中国学前教育开始制度化（第3章）。'},
+ {y:1922,t:'壬戌学制确立幼稚园',d:'新学制把幼稚园正式列入学制系统，“幼稚园”名称取代“蒙养园”（第4章）。'},
+ {y:1923,t:'陈鹤琴创办鼓楼幼稚园',d:'中国第一所幼儿教育实验中心，探索“中国化、科学化”的幼稚园课程（第5章）。'},
+ {y:1927,t:'燕子矶幼稚园创办',d:'陶行知在南京创办中国第一所乡村幼稚园，实践“生活即教育”（第5章）。'},
+ {y:1940,t:'江西省立实验幼稚师范',d:'陈鹤琴在江西泰和创办，“活教育”理论在这里系统形成（第5章）。'}
+];
+const X0=1700,X1=1960,W=1100,L=110,R=20,ROW=46,TOP=40;
+let showCN=false,ordering=null;
+const x=y=>L+(y-X0)/(X1-X0)*(W-L-R);
+function draw(){
+ const H=TOP+people.length*ROW+(showCN?ROW+10:0)+30;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+ for(let y=X0;y<=X1;y+=20){s+=`<line x1="${x(y)}" y1="${TOP-10}" x2="${x(y)}" y2="${H-24}" stroke="#eceff1"/><text x="${x(y)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#90a4ae">${y}</text>`}
+ people.forEach((p,i)=>{const cy=TOP+i*ROW+16;
+  s+=`<text x="${L-8}" y="${cy+5}" text-anchor="end" font-size="14" fill="${p.color}" font-weight="bold">${p.name}</text>`;
+  s+=`<rect class="life" data-p="${p.id}" x="${x(p.from)}" y="${cy-7}" width="${x(p.to)-x(p.from)}" height="14" rx="7" fill="${p.color}" opacity=".25"/>`;
+  s+=`<text x="${x(p.from)+4}" y="${cy-11}" font-size="11" fill="#78909c">${p.from}—${p.to}</text>`;
+  events.forEach((e,j)=>{if(e.p===p.id)s+=`<g class="ev" data-e="${j}"><circle cx="${x(e.y)}" cy="${cy}" r="7" fill="${p.color}"/></g>`});
+ });
+ if(showCN){const cy=TOP+people.length*ROW+26;
+  s+=`<text x="${L-8}" y="${cy+5}" text-anchor="end" font-size="14" fill="#c62828" font-weight="bold">中国</text><line x1="${x(1700)}" y1="${cy}" x2="${x(1960)}" y2="${cy}" stroke="#ffcdd2" stroke-width="3"/>`;
+  cn.forEach((e,j)=>{s+=`<g class="ev" data-c="${j}"><rect x="${x(e.y)-6}" y="${cy-6}" width="12" height="12" fill="#c62828" transform="rotate(45 ${x(e.y)} ${cy})"/></g>`});}
+ s+='</svg>';document.getElementById('tl').innerHTML=s;
+ document.querySelectorAll('.ev').forEach(g=>g.onclick=()=>{document.querySelectorAll('.ev').forEach(q=>q.classList.remove('sel'));g.classList.add('sel');
+  if(g.dataset.e!==undefined)showE(events[+g.dataset.e]);else{const c=cn[+g.dataset.c];detail(`<b>${c.y} · ${c.t}</b><br>${c.d}`)}});
+ document.querySelectorAll('.life').forEach(r=>r.onclick=()=>{const p=people.find(q=>q.id===r.dataset.p);const n=events.filter(e=>e.p===p.id);detail(`<b>${p.name}（${p.from}—${p.to}）</b>，享年约 ${p.to-p.from} 岁。时间轴上记录了他（她）的 ${n.length} 个关键事件：${n.map(e=>e.y+' '+e.t).join('；')}。`)});
+}
+function showE(e){const p=people.find(q=>q.id===e.p);detail(`<span class="tag" style="background:${p.color}">${p.name}</span> <b>${e.y} · ${e.t}</b><br>${e.d}<br><span class="muted">相关概念：${e.c}</span>`)}
+function detail(h){document.getElementById('detail').innerHTML=h}
+document.getElementById('cnBtn').onclick=function(){showCN=!showCN;this.textContent=showCN?'隐藏中国对照轨':'显示中国对照轨';this.classList.toggle('on',showCN);draw()};
+// ordering challenge
+const pool=[0,4,6,8,12,15].map(i=>events[i]).concat([cn[0],cn[3]]);
+document.getElementById('orderBtn').onclick=()=>{
+ const pick=pool.slice().sort(()=>Math.random()-.5).slice(0,5);ordering={items:pick,clicked:[]};renderOrder()};
+function renderOrder(){const b=document.getElementById('orderBox');b.style.display='block';
+ const o=ordering;let h='<b>排序挑战：</b>按时间从早到晚依次点击下面的事件（不看时间轴也能做到吗？）<div class="row" style="margin-top:6px">';
+ o.items.forEach((e,i)=>{const done=o.clicked.includes(i);h+=`<button ${done?'disabled class="on"':''} data-i="${i}">${e.t}</button>`});
+ h+='</div><ol id="order">'+o.clicked.map(i=>`<li>${o.items[i].t}</li>`).join('')+'</ol>';
+ if(o.clicked.length===o.items.length){const ys=o.clicked.map(i=>o.items[i].y);const ok=ys.every((y,i)=>i===0||y>=ys[i-1]);
+  const right=o.items.slice().sort((a,b)=>a.y-b.y);
+  h+=ok?'<p class="ok">全部正确！你已经能把这些事件放进同一条时间线上了。</p>':`<p class="bad">顺序有误。正确顺序是：</p><ol>${right.map(e=>`<li>${e.y} ${e.t}</li>`).join('')}</ol><p class="muted">提示：先找出最早的卢梭，再想想“幼儿园”和“儿童之家”谁先出现。</p>`;
+  h+='<button class="primary" id="again">再来一轮</button>'}
+ b.innerHTML=h;
+ b.querySelectorAll('button[data-i]').forEach(btn=>btn.onclick=()=>{o.clicked.push(+btn.dataset.i);renderOrder()});
+ const a=document.getElementById('again');if(a)a.onclick=()=>document.getElementById('orderBtn').click();}
+draw();
+</script>
+</body>
+</html>

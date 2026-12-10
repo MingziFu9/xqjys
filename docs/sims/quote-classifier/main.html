@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>名言与情境归属挑战</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+.scen{font-size:17px;background:#fffde7;border-left:5px solid #fbc02d;padding:10px 14px;border-radius:4px}
+.opts button{min-width:110px}
+.bar{height:8px;background:#e0e0e0;border-radius:4px;overflow:hidden}.bar>div{height:100%;background:#7cb342}
+</style>
+</head>
+<body>
+<h1>这句话是谁说的？——名言与情境归属挑战</h1>
+<p class="sub">每轮随机抽 8 题，有的是原著观点，有的是今天幼儿园里的真实情境。选出最相符的思想家。答对得 10 分；先看提示再答对得 5 分。</p>
+<div class="row"><span id="prog"></span><span style="flex:1"></span><b id="score">得分 0</b></div>
+<div class="bar"><div id="pbar" style="width:0"></div></div>
+<div class="card" id="q"></div>
+<script>
+const T=['卢梭','裴斯泰洛齐','福禄培尔','杜威','蒙台梭利'];
+const S=[
+ {s:'“出自造物主之手的东西，都是好的，而一到了人的手里，就全变坏了。”',a:'卢梭',e:'这是《爱弥儿》的开篇第一句，表达了卢梭“性善论”的儿童观，也是自然教育的出发点。',h:'这句话是一本以虚构学生为主角的教育名著的第一句。'},
+ {s:'“在万物的秩序中，人类有它的地位；在人生的秩序中，童年有它的地位：应当把成人看作成人，把孩子看作孩子。”',a:'卢梭',e:'出自《爱弥儿》第二卷。卢梭反对把儿童当作“小大人”，被认为是近代“发现儿童”的标志。',h:'想想谁被称为“发现儿童”的人。'},
+ {s:'孩子打碎了自己房间的窗户，教育者不急着修理，让他夜里感受冷风，从而自己明白破坏的后果。',a:'卢梭',e:'这是卢梭在《爱弥儿》中举的“自然后果法”例子：不用惩罚，而让儿童承受行为的自然后果。',h:'这种方法叫“自然后果法”。'},
+ {s:'“教育要从最简单的要素开始”：先教数、形、语，再逐步走向复杂。',a:'裴斯泰洛齐',e:'“要素教育”是裴斯泰洛齐教育心理学化思想的核心，他认为数、形、语是认识的三种基本要素。',h:'这位教育家主张教育“心理学化”。'},
+ {s:'教育要让儿童的“头、心、手”和谐发展，母亲是儿童第一位、也是最重要的教师。',a:'裴斯泰洛齐',e:'裴斯泰洛齐重视智、德、体（头、心、手）的和谐发展，并在《葛笃德怎样教育她的子女》中强调母亲教育。',h:'这位教育家写过一本以母亲葛笃德为主角的书。'},
+ {s:'“来吧，让我们和我们的孩子一起生活！”',a:'福禄培尔',e:'这是福禄培尔的名言，后来成为幼儿园运动的口号，表达了成人应当走进儿童生活、与儿童共同游戏的主张。',h:'说这句话的人被称为“幼儿教育之父”。'},
+ {s:'游戏是儿童内在本质的自发表现，是儿童期最纯洁、最具精神性的活动。',a:'福禄培尔',e:'福禄培尔在《人的教育》中第一次系统论述游戏的教育价值，把游戏视为儿童发展的最高阶段。',h:'这位教育家为游戏专门设计了一套玩具。'},
+ {s:'老师给孩子一个木球、一个立方体和一个圆柱体，引导他们体会“统一”和“对立面的调和”。',a:'福禄培尔',e:'这是福禄培尔的第二恩物（球体、立方体、圆柱体）。他的恩物带有很强的象征意义。',h:'这套教具叫“恩物”，意思是“神的恩赐”。'},
+ {s:'“教育即生活”“学校即社会”。',a:'杜威',e:'出自杜威1897年的《我的教育信条》，主张教育不是为未来生活作准备，而是生活本身。',h:'这位美国教育家1919年来过中国。'},
+ {s:'大班开展“我们的小菜园”项目：孩子们自己翻地、播种、记录、解决虫害问题，在真实任务中学习。',a:'杜威',e:'这体现了杜威“从做中学”的思想：知识来自儿童在真实问题情境中的主动经验。',h:'这个思想常被概括为四个字：从__中学。'},
+ {s:'教育没有超出自身以外的目的，教育的过程就是儿童不断生长、经验不断改造的过程。',a:'杜威',e:'这是杜威“教育即生长”的观点，出自《民主主义与教育》。他反对用成人的目的强加于儿童。',h:'这一观点出自《民主主义与教育》。'},
+ {s:'教室里的桌椅都按孩子的身材制作，轻得孩子自己就能搬动，教具放在孩子够得着的开放架子上。',a:'蒙台梭利',e:'这是“儿童之家”的典型布置，体现了蒙台梭利“有准备的环境”的思想。',h:'这位教育家开办的机构叫“儿童之家”。'},
+ {s:'两岁多的孩子特别在意东西放在“原来的位置”，物品被挪动就会哭闹。老师认为这是正常的发展阶段，应当保护。',a:'蒙台梭利',e:'蒙台梭利把这种现象解释为“秩序敏感期”，认为成人应当识别并满足儿童各个敏感期的需要。',h:'关键词是“敏感期”。'},
+ {s:'0—6岁的儿童像海绵一样，不知不觉地从周围环境中吸收语言、习惯和文化。',a:'蒙台梭利',e:'这是蒙台梭利的“吸收性心智”理论，出自《有吸收力的心灵》。',h:'这位教育家原本是医生。'},
+ {s:'孩子专注地反复做“插圆柱体”教具，老师不打断也不夸奖，因为孩子在“工作”中自我纠错。',a:'蒙台梭利',e:'蒙台梭利把儿童使用教具的专注活动称为“工作”，教具本身带有“错误控制”，让儿童自我纠正。',h:'这位教育家把儿童的活动称为“工作”而不是“游戏”。'},
+ {s:'童年早期（2—12岁）应当进行“消极教育”：不急于教书本知识，而是保护儿童的感官和身体自然发展。',a:'卢梭',e:'卢梭把教育分为婴儿期、儿童期、少年期、青春期四段，儿童期主张“消极教育”。',h:'这位思想家把教育分成四个年龄阶段。'}
+];
+const enc={c:['答对了！','很好！','完全正确！','你已经掌握了！'],w:['差一点，现在你记住了。','这题有难度，看看解析。','没关系，错题最能帮人记住。']};
+let set=[],i=0,score=0,hint=false,answered=false,log=[];
+function start(){set=S.slice().sort(()=>Math.random()-.5).slice(0,8);i=0;score=0;log=[];show()}
+function show(){hint=false;answered=false;const q=set[i];
+ document.getElementById('prog').textContent=`第 ${i+1} / ${set.length} 题`;document.getElementById('pbar').style.width=(i/set.length*100)+'%';
+ document.getElementById('score').textContent='得分 '+score;
+ document.getElementById('q').innerHTML=`<div class="muted">情境 / 原话</div><div class="scen">${q.s}</div><div class="opts row" style="margin-top:10px">${T.map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div><div style="margin-top:6px"><button id="hb">💡 看提示（得分减半）</button></div><div id="fb"></div>`;
+ document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>answer(b.dataset.t));
+ document.getElementById('hb').onclick=()=>{if(answered)return;hint=true;document.getElementById('fb').innerHTML=`<p class="muted">提示：${q.h}</p>`}}
+function answer(t){if(answered)return;answered=true;const q=set[i];const ok=t===q.a;if(ok)score+=hint?5:10;log.push({q,ok});
+ document.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.t===q.a)b.classList.add('on');b.disabled=true});
+ const m=ok?enc.c[Math.floor(Math.random()*enc.c.length)]:enc.w[Math.floor(Math.random()*enc.w.length)];
+ document.getElementById('fb').innerHTML=`<p class="${ok?'ok':'bad'}">${m}${ok?'':' 正确答案是：'+q.a}</p><p>${q.e}</p><button class="primary" id="nx">${i+1<set.length?'下一题':'查看结果'}</button>`;
+ document.getElementById('score').textContent='得分 '+score;
+ document.getElementById('nx').onclick=()=>{i++;if(i<set.length)show();else end()}}
+function end(){const pct=Math.round(score/(set.length*10)*100);document.getElementById('pbar').style.width='100%';
+ const by={};log.forEach(l=>{by[l.q.a]=by[l.q.a]||[0,0];by[l.q.a][1]++;if(l.ok)by[l.q.a][0]++});
+ const msg=pct>=90?'太棒了！你能准确辨认五位思想家的核心观点。':pct>=70?'不错！大部分都分清了。':pct>=50?'有进步空间，回到正文对比一下几位思想家。':'建议先读完第 10 章正文，再来挑战一次。';
+ document.getElementById('q').innerHTML=`<h2 style="margin:0">得分 ${score}（${pct}%）</h2><p>${msg}</p><p><b>按思想家统计：</b>${Object.entries(by).map(([k,v])=>`${k} ${v[0]}/${v[1]}`).join('；')}</p><p class="muted">区分要点：卢梭看“自然”，裴斯泰洛齐看“要素与母亲”，福禄培尔看“游戏与恩物”，杜威看“生活与经验”，蒙台梭利看“环境、教具与敏感期”。</p><button class="primary" onclick="start()">再来一轮</button>`}
+start();
+</script>
+</body>
+</html>

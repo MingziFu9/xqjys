@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学前教育思想影响网络</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+#net{background:#fff;border:1px solid #dcedc8;border-radius:8px;width:100%}
+.node{cursor:pointer}.node:hover rect{stroke:#000}
+.edge{cursor:pointer}.edge:hover line,.edge.sel line{stroke-width:5}
+</style>
+</head>
+<body>
+<h1>思想是怎样“传下去”的：影响网络</h1>
+<p class="sub">点击人物看简介，点击箭头看“影响了什么”。箭头从影响者指向被影响者。完成下方的“寻路挑战”，检验你能否说清一条影响链。</p>
+<svg id="net" viewBox="0 0 900 470"></svg>
+<div class="card" id="info">点击人物或箭头开始探索。</div>
+<div class="card" id="quest"></div>
+<script>
+const N={
+ comenius:{n:'夸美纽斯',x:90,y:60,g:'w',t:'17世纪捷克教育家，《母育学校》是第一本学前教育专著，提出“教育适应自然”（第8章）。'},
+ rousseau:{n:'卢梭',x:250,y:60,g:'w',t:'法国思想家，《爱弥儿》提出自然教育，被称为近代“发现儿童”的人（本章）。'},
+ pestalozzi:{n:'裴斯泰洛齐',x:420,y:60,g:'w',t:'瑞士教育家，主张教育心理学化和要素教育，重视母亲教育（本章）。'},
+ froebel:{n:'福禄培尔',x:600,y:60,g:'w',t:'德国教育家，创立第一所“幼儿园”，设计恩物，被称为“幼儿教育之父”（本章）。'},
+ seguin:{n:'伊塔与塞甘',x:790,y:180,g:'w',t:'法国医生，研究特殊儿童的感官训练方法和教具，是蒙台梭利方法的直接来源。'},
+ dewey:{n:'杜威',x:330,y:200,g:'w',t:'美国实用主义教育家，提出教育即生活、教育即生长、学校即社会、从做中学（本章）。'},
+ montessori:{n:'蒙台梭利',x:640,y:200,g:'w',t:'意大利教育家，创办“儿童之家”，重视有准备的环境、感官教育与敏感期（本章）。'},
+ uskg:{n:'美国幼儿园运动',x:812,y:60,g:'p',t:'1856年舒尔茨夫人创办美国第一所幼儿园，此后福禄培尔式幼儿园在美国迅速推广（第9章）。'},
+ japan:{n:'日本幼稚园',x:760,y:320,g:'p',t:'1876年东京女子师范学校附属幼稚园创办，采用福禄培尔的恩物与方法（第9章）。'},
+ hubei:{n:'湖北幼稚园',x:560,y:420,g:'c',t:'1903年在武昌创办，聘请日本保姆、使用日本教材，是中国第一所公立幼儿教育机构（第3章）。'},
+ tao:{n:'陶行知',x:120,y:330,g:'c',t:'师从杜威，把“教育即生活”改造为“生活即教育”，创办燕子矶幼稚园（第5章）。'},
+ chen:{n:'陈鹤琴',x:300,y:400,g:'c',t:'留学美国，回国后创办鼓楼幼稚园，提出“活教育”，主张幼稚教育中国化（第5章）。'},
+ zhang:{n:'张雪门',x:430,y:330,g:'c',t:'与陈鹤琴并称“南陈北张”，提出“行为课程”（第5章）。'}
+};
+const E=[
+ ['comenius','rousseau','“教育适应自然”的主张被卢梭推向极致：不只是顺应自然秩序，而是顺应儿童自身的天性。'],
+ ['rousseau','pestalozzi','裴斯泰洛齐读《爱弥儿》后深受震动，曾按照书中方法教育自己的儿子，并把自然教育发展为“教育心理学化”。'],
+ ['pestalozzi','froebel','福禄培尔曾在伊弗东学院跟随裴斯泰洛齐工作学习，继承了重视直观、活动和母亲教育的思想，再把它系统化为幼儿园教育。'],
+ ['froebel','uskg','福禄培尔的学生和追随者把幼儿园带到美国，形成声势浩大的幼儿园运动。'],
+ ['froebel','japan','日本最早的幼稚园直接采用福禄培尔的恩物和作业，由此形成东亚幼稚园的最初模样。'],
+ ['japan','hubei','清末中国学习日本：湖北幼稚园聘请日本保姆，使用日式课程，恩物也随之传入中国。'],
+ ['rousseau','dewey','杜威的“儿童中心”思想继承了卢梭自然教育的精髓，但他更强调儿童与社会生活的联系。'],
+ ['froebel','dewey','杜威肯定福禄培尔重视儿童活动与游戏的原则，同时批评恩物过于象征化、程序化。'],
+ ['seguin','montessori','蒙台梭利研究伊塔和塞甘训练特殊儿童的方法与教具，并把它们改造后用于普通儿童。'],
+ ['froebel','montessori','批判性继承：蒙台梭利同样重视教具和儿童活动，但反对恩物中的象征主义和过多的教师示范。'],
+ ['dewey','tao','陶行知在哥伦比亚大学师从杜威，回国后把“教育即生活”翻转为“生活即教育”，“学校即社会”翻转为“社会即学校”。'],
+ ['dewey','chen','陈鹤琴留学美国期间接受实用主义和儿童心理学训练，“做中学、做中教、做中求进步”明显带有杜威的印记。'],
+ ['dewey','zhang','张雪门的行为课程主张“生活即教育，行为即课程”，吸收了杜威从做中学的思想。']
+];
+const col={w:'#1565c0',p:'#00897b',c:'#c62828'};
+const svg=document.getElementById('net');let selE=null;
+function draw(hl=[]){let s='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#90a4ae"/></marker></defs>';
+ E.forEach((e,i)=>{const a=N[e[0]],b=N[e[1]];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const ox=dx/d*48,oy=dy/d*20;
+  const on=hl.includes(i)||selE===i;
+  s+=`<g class="edge${on?' sel':''}" data-i="${i}"><line x1="${a.x+ox}" y1="${a.y+oy}" x2="${b.x-ox}" y2="${b.y-oy}" stroke="${on?'#ff8f00':'#b0bec5'}" stroke-width="2.5" marker-end="url(#ar)"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="transparent" stroke-width="14"/></g>`});
+ for(const k in N){const n=N[k];const w=n.n.length*15+22;const picked=quest&&quest.path.includes(k);
+  s+=`<g class="node" data-k="${k}"><rect x="${n.x-w/2}" y="${n.y-17}" width="${w}" height="34" rx="17" fill="${picked?'#fff8e1':'#fff'}" stroke="${col[n.g]}" stroke-width="2.5"/><text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="15" fill="${col[n.g]}" font-weight="bold">${n.n}</text></g>`}
+ s+=`<g font-size="12"><circle cx="20" cy="450" r="6" fill="${col.w}"/><text x="30" y="454">外国思想家</text><circle cx="120" cy="450" r="6" fill="${col.p}"/><text x="130" y="454">外国实践机构</text><circle cx="240" cy="450" r="6" fill="${col.c}"/><text x="250" y="454">中国</text></g>`;
+ svg.innerHTML=s;
+ svg.querySelectorAll('.node').forEach(g=>g.onclick=()=>clickNode(g.dataset.k));
+ svg.querySelectorAll('.edge').forEach(g=>g.onclick=()=>{selE=+g.dataset.i;const e=E[selE];info(`<b>${N[e[0]].n} → ${N[e[1]].n}</b><br>${e[2]}`);draw()});
+}
+function info(h){document.getElementById('info').innerHTML=h}
+function clickNode(k){const n=N[k];const out=E.filter(e=>e[0]===k).map(e=>N[e[1]].n),inn=E.filter(e=>e[1]===k).map(e=>N[e[0]].n);
+ info(`<b style="color:${col[n.g]}">${n.n}</b><br>${n.t}<br><span class="muted">受谁影响：${inn.join('、')||'（本图未列出）'}；影响了谁：${out.join('、')||'（本图未列出）'}</span>`);
+ if(quest&&!quest.done)step(k);}
+// path quest
+const Q=[{from:'rousseau',to:'tao',ans:['rousseau','dewey','tao']},{from:'pestalozzi',to:'hubei',ans:['pestalozzi','froebel','japan','hubei']},{from:'comenius',to:'chen',ans:['comenius','rousseau','dewey','chen']}];
+let quest=null,qi=0;
+function startQuest(){const q=Q[qi%Q.length];quest={...q,path:[q.from],done:false};renderQuest('');draw()}
+function step(k){const last=quest.path[quest.path.length-1];
+ const ei=E.findIndex(e=>e[0]===last&&e[1]===k);
+ if(ei<0){renderQuest(`<span class="bad">${N[last].n} 与 ${N[k].n} 之间没有直接的影响箭头，换一个试试。</span>`);return}
+ quest.path.push(k);
+ if(k===quest.to){quest.done=true;const steps=[];for(let i=1;i<quest.path.length;i++){const e=E.find(x=>x[0]===quest.path[i-1]&&x[1]===quest.path[i]);steps.push(`<li><b>${N[e[0]].n} → ${N[e[1]].n}</b>：${e[2]}</li>`)}
+  renderQuest(`<p class="ok">找到了！请用自己的话复述这条影响链：</p><ol>${steps.join('')}</ol><button class="primary" onclick="qi++;startQuest()">下一题</button>`)}
+ else renderQuest('<span class="ok">这一步对了，继续。</span>');
+ const hl=[];for(let i=1;i<quest.path.length;i++)hl.push(E.findIndex(x=>x[0]===quest.path[i-1]&&x[1]===quest.path[i]));draw(hl)}
+function renderQuest(msg){document.getElementById('quest').innerHTML=`<b>寻路挑战 ${qi%Q.length+1}/${Q.length}：</b>从 <b>${N[quest.from].n}</b> 出发，沿着箭头一步一步点击人物，走到 <b>${N[quest.to].n}</b>。<br>已走：${quest.path.map(k=>N[k].n).join(' → ')}<br>${msg}`}
+startQuest();
+</script>
+</body>
+</html>

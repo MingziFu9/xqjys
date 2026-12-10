@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圆桌辩论：幼儿园里，游戏还是工作？</title>
+<link rel="stylesheet" href="../shared-libs/sim.css">
+<style>
+.steps{display:flex;gap:4px;margin:8px 0}.steps div{flex:1;text-align:center;padding:4px;border-radius:4px;background:#eceff1;font-size:13px}.steps .cur{background:#558b2f;color:#fff}.steps .done{background:#c5e1a5}
+input[type=range]{width:100%}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:#607d8b}
+.seat{border-left:5px solid;padding:8px 12px;margin:8px 0;background:#fff;border-radius:4px;cursor:pointer}
+.seat .more{display:none;margin-top:6px}.seat.open .more{display:block}
+pre{white-space:pre-wrap;background:#263238;color:#eceff1;padding:10px;border-radius:6px;font-family:inherit}
+</style>
+</head>
+<body>
+<h1>圆桌辩论：幼儿园里，游戏还是工作？</h1>
+<p class="sub">福禄培尔、蒙台梭利、杜威三位思想家坐到同一张桌子前。你先表态，再听他们发言、看今天的证据，最后写出自己的论证，并生成一段可以直接发到课程论坛的帖子。</p>
+<div class="steps" id="steps"></div>
+<div class="card" id="stage"></div>
+<div class="row"><button id="prev">上一步</button><span style="flex:1"></span><button class="primary" id="next">下一步</button></div>
+<script>
+const LS={getItem(k){try{return localStorage.getItem(k)}catch(e){return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch(e){}},removeItem(k){try{localStorage.removeItem(k)}catch(e){}}};
+const st=JSON.parse(LS.getItem('debate')||'{"pre":50,"post":50,"read":[],"claim":"","evid":"","reason":"","q":""}');
+const save=()=>LS.setItem('debate',JSON.stringify(st));
+const names=['1 初始立场','2 圆桌发言','3 今天的证据','4 写出论证','5 再次表态','6 生成帖子'];
+let k=0;
+const seats=[
+ {who:'福禄培尔',c:'#ef6c00',short:'“游戏是儿童期最高的发展阶段。”',long:'在《人的教育》中，福禄培尔认为游戏是儿童内在本质的自发表现，儿童在游戏中把内心的东西表现出来。他为游戏设计了恩物，并主张教师像园丁一样参与和引导游戏。<br><b>他会对蒙台梭利说：</b>没有想象和象征，儿童的精神世界就是贫乏的。'},
+ {who:'蒙台梭利',c:'#ad1457',short:'“儿童真正需要的是有目的的工作。”',long:'蒙台梭利在“儿童之家”观察到，孩子面对教具时会长时间专注、反复操作，并从中获得平静和满足。她把这种活动称为“工作”，对脱离现实的想象游戏和童话持保留态度，认为幼儿应先认识真实世界。<br><b>她会对福禄培尔说：</b>恩物的象征意义是成人强加的，儿童并不理解。'},
+ {who:'杜威',c:'#1565c0',short:'“游戏和工作的区别不在活动本身，而在态度。”',long:'在《民主主义与教育》中，杜威认为游戏和工作都是主动的活动，二者的区别在于是否被外在目的所支配。好的课程应当让儿童在类似成人社会职业的“主动作业”中，既有游戏的兴趣，又有工作的目的。<br><b>他会对两位说：</b>不要把游戏和工作对立起来，关键是让活动连通儿童的真实生活。'}
+];
+const evid=[
+ '《幼儿园工作规程》规定：幼儿园“以游戏为基本活动”（第6章）。',
+ '《3-6岁儿童学习与发展指南》强调“珍视游戏和生活的独特价值”，反对“拔苗助长式的超前教育和强化训练”（第6章）。',
+ '许多幼儿园同时设有“角色游戏区”和“蒙台梭利操作区”，教师需要决定两者的时间分配。',
+ '陈鹤琴主张“做中学、做中教、做中求进步”，张雪门主张“行为课程”，都在中国语境下回答了这个问题（第5章）。'
+];
+function slider(key,label){return `<p>${label}</p><input type="range" min="0" max="100" step="10" value="${st[key]}" id="sl"><div class="scale"><span>完全倾向“游戏”</span><span>两者并重</span><span>完全倾向“工作”</span></div><p class="muted" id="slv"></p>`}
+function desc(v){return v<=20?'强烈倾向游戏':v<50?'偏向游戏':v===50?'两者并重':v<80?'偏向工作':'强烈倾向工作'}
+function render(){
+ document.getElementById('steps').innerHTML=names.map((n,i)=>`<div class="${i===k?'cur':i<k?'done':''}">${n}</div>`).join('');
+ const s=document.getElementById('stage');let h='';
+ if(k===0)h=`<h3>先凭直觉表个态</h3>`+slider('pre','如果让你安排一所幼儿园的一日活动，你更看重儿童的“游戏”还是有明确目的的“工作”？');
+ if(k===1){h='<h3>听三位思想家发言</h3><p class="muted">点击每张座位卡展开完整发言，三张都读完才能进入下一步。</p>'+seats.map((x,i)=>`<div class="seat ${st.read.includes(i)?'open':''}" style="border-color:${x.c}" data-i="${i}"><b style="color:${x.c}">${x.who}</b>：${x.short}<div class="more">${x.long}</div></div>`).join('')}
+ if(k===2)h='<h3>看看今天的证据</h3><p>下面是与这场争论有关的当代事实。想一想：它们支持谁？</p><ul>'+evid.map(e=>`<li>${e}</li>`).join('')+'</ul><p class="muted">注意区分“史实”（谁在什么时候说了什么）和“评价”（这样说对不对）。</p>';
+ if(k===3)h=`<h3>用“主张—证据—推理”写出你的论证</h3><p><b>主张</b>：我认为……</p><textarea id="claim">${st.claim}</textarea><p><b>证据</b>：我的依据是（可以引用思想家原意、政策文件或你见过的真实情境）……</p><textarea id="evid">${st.evid}</textarea><p><b>推理</b>：这些证据之所以能支持我的主张，是因为……</p><textarea id="reason">${st.reason}</textarea><p><b>我想问同学的一个问题</b>：</p><textarea id="q">${st.q}</textarea>`;
+ if(k===4)h=`<h3>再表一次态</h3>`+slider('post','听完圆桌发言、写完论证之后，你现在的立场是？')+`<p>你一开始的立场：<b>${desc(st.pre)}</b>（${st.pre}）。</p>`;
+ if(k===5){const moved=st.post-st.pre;const post=`【第10章圆桌辩论】幼儿园里，游戏还是工作？\n我的立场：${desc(st.post)}（初始：${desc(st.pre)}${moved?'，讨论后'+(moved>0?'更偏向工作':'更偏向游戏'):'，讨论后没有改变'}）\n主张：${st.claim||'（未填写）'}\n证据：${st.evid||'（未填写）'}\n推理：${st.reason||'（未填写）'}\n我想问大家：${st.q||'（未填写）'}`;
+  h=`<h3>生成论坛帖子</h3><p>复制下面的文字，发到学习网“课程论坛”的讨论主题“卢梭的儿童教育思想”或你的班级讨论区，并至少回复一位同学：指出对方证据中最有力的一条，再提出一个追问。</p><pre id="post">${post}</pre><button class="primary" id="copy">复制帖子</button> <button id="reset">清空重来</button>`}
+ s.innerHTML=h;
+ const sl=document.getElementById('sl');if(sl){const key=k===0?'pre':'post';const f=()=>{st[key]=+sl.value;document.getElementById('slv').textContent='当前：'+desc(st[key]);save()};sl.oninput=f;f()}
+ s.querySelectorAll('.seat').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;if(!st.read.includes(i))st.read.push(i);save();render()});
+ ['claim','evid','reason','q'].forEach(id=>{const t=document.getElementById(id);if(t)t.oninput=()=>{st[id]=t.value;save()}});
+ const c=document.getElementById('copy');if(c)c.onclick=()=>{navigator.clipboard.writeText(document.getElementById('post').textContent).then(()=>c.textContent='已复制',()=>c.textContent='请手动选中复制')};
+ const r=document.getElementById('reset');if(r)r.onclick=()=>{LS.removeItem('debate');location.reload()};
+ document.getElementById('prev').disabled=k===0;
+ const nx=document.getElementById('next');nx.style.display=k===5?'none':'';
+ nx.disabled=(k===1&&st.read.length<3)||(k===3&&!st.claim.trim());
+ nx.title=nx.disabled?(k===1?'请先读完三位思想家的发言':'请至少写出你的主张'):'';
+}
+document.getElementById('prev').onclick=()=>{k--;render()};
+document.getElementById('next').onclick=()=>{k++;render()};
+document.addEventListener('input',()=>{const nx=document.getElementById('next');nx.disabled=(k===1&&st.read.length<3)||(k===3&&!st.claim.trim())});
+render();
+</script>
+</body>
+</html>
