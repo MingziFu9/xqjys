@@ -1,10 +1,10 @@
 ---
-title: "三位现代教育家时间轴"
+title: "现代教育家时间轴"
 description: "陈鹤琴、张雪门、陶行知的生平与著作大事，可做排序挑战。"
 status: implemented
 ---
 
-# 三位现代教育家时间轴
+# 现代教育家时间轴
 
 <iframe class="sim" src="main.html" height="540" scrolling="no"></iframe>
 
