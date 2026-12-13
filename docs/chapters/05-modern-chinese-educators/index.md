@@ -81,19 +81,19 @@ description: "“南陈北张”与陶行知、张宗麟：活教育、行为课
 
 （答案：陈鹤琴是活教育，张雪门是行为课程，陶行知是生活教育，张宗麟是社会化课程。）
 
-#### Diagram: 四位现代教育家时间轴
+#### Diagram: 三位现代教育家时间轴
 
 <iframe class="sim" src="../../sims/ch05-timeline/main.html" height="540" scrolling="no"></iframe>
 
 <details markdown="1">
-<summary>四位现代教育家时间轴（MicroSim 规格）</summary>
+<summary>三位现代教育家时间轴（MicroSim 规格）</summary>
 Type: timeline
 **sim-id:** ch05-timeline<br/>
 **Library:** html<br/>
 **Status:** Implemented<br/>
 **Bloom Level:** Remember<br/>
 **Bloom Verb:** sequence<br/>
-**Learning Objective:** The learner will sequence the key life events and works of four modern Chinese early childhood educators.
+**Learning Objective:** The learner will sequence the key life events and works of three modern Chinese early childhood educators.
 
 **Learner Activity:** 点击事件查看详情；完成“排序挑战”，按时间先后点击随机抽出的事件。
 **Feedback:** 排序完成后即时判定，错误时给出正确顺序。
